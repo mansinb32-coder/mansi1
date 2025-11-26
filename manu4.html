@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+    .menu, .order {
+      flex: 1;
+      min-width: 300px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+    }
+    button {
+      background: #27ae60;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #219150;
+    }
+    .order-list {
+      list-style: none;
+      padding: 0;
+    }
+    .order-list li {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+    .confirm-btn, .receive-btn {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+    }
+    .receive-btn { background: #2980b9; }
+    .receive-btn:hover { background: #1f6691; }
+    .message {
+      margin-top: 20px;
+      padding: 10px;
+      background: #dff0d8;
+      color: #3c763d;
+      border-radius: 5px;
+      display: none;
+    }
+    /* Bill Styling */
+    #billSection {
+      display: none;
+      background: white;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    #billSection h3 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    #billDetails { margin: 10px 0; }
+    .print-btn {
+      background: #8e44ad;
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+    }
+    .print-btn:hover { background: #6d3487; }
+  </style>
+</head>
+<body>
+  <header>🍴 Hotel Management System</header>
+
+  <div class="container">
+    <!-- Menu Section -->
+    <div class="menu">
+      <h2>Menu Card</h2>
+      <div class="item">
+        <span>Paneer Butter Masala</span>
+        <span>₹200 <button onclick="addToOrder('Paneer Butter Masala',200)">Add</button></span>
+      </div>
+      <div class="item">
+        <span>Chicken Biryani</span>
+        <span>₹250 <button onclick="addToOrder('Chicken Biryani',250)">Add</button></span>
+      </div>
+      <div class="item">
+        <span>Veg Thali</span>
+        <span>₹180 <button onclick="addToOrder('Veg Thali',180)">Add</button></span>
+      </div>
+      <div class="item">
+        <span>Dal Tadka</span>
+        <span>₹150 <button onclick="addToOrder('Dal Tadka',150)">Add</button></span>
+      </div>
+      <div class="item">
+        <span>Ice Cream</span>
+        <span>₹90 <button onclick="addToOrder('Ice Cream',90)">Add</button></span>
+      </div>
+    </div>
+
+    <!-- Order Section -->
+    <div class="order">
+      <h2>Your Order</h2>
+      <ul class="order-list" id="orderList"></ul>
+      <p><b>Total: ₹<span id="total">0</span></b></p>
+      <button class="confirm-btn" onclick="confirmOrder()">Confirm Order</button>
+      <button class="receive-btn" onclick="receiveOrder()">Receive Order</button>
+      <div class="message" id="message">✅ Order flow complete!</div>
+    </div>
+  </div>
+
+  <!-- Bill Section -->
+  <div id="billSection">
+    <h3>🧾 Hotel Bill</h3>
+    <p><b>Date:</b> <span id="billDate"></span></p>
+    <div id="billDetails"></div>
+    <p><b>Total: ₹<span id="billTotal"></span></b></p>
+    <button class="print-btn" onclick="printBill()">Print Bill</button>
+  </div>
+
+  <script>
+    let order = [];
+    let total = 0;
+    let isConfirmed = false;
+    let isManagerApproved = false;
+
+    function addToOrder(item, price) {
+      order.push({item, price});
+      total += price;
+      updateOrderList();
+    }
+
+    function updateOrderList() {
+      const list = document.getElementById("orderList");
+      list.innerHTML = "";
+      order.forEach((o) => {
+        let li = document.createElement("li");
+        li.textContent = o.item + " - ₹" + o.price;
+        list.appendChild(li);
+      });
+      document.getElementById("total").textContent = total;
+    }
+
+    function confirmOrder() {
+      if(order.length === 0){
+        alert("Please add some items to order!");
+        return;
+      }
+      isConfirmed = true;
+      alert("✅ Order confirmed by Customer! Waiting for Manager approval...");
+
+      // Simulate backend manager approval after 3 seconds
+      setTimeout(() => {
+        isManagerApproved = true;
+        alert("🛎️ Manager has confirmed order. Thanks for ordering! You will receive your food in just seconds.");
+      }, 3000);
+    }
+
+    function receiveOrder() {
+      if(!isManagerApproved){
+        alert("Wait! Manager has not yet confirmed your order.");
+        return;
+      }
+      alert("🍲 Order received by customer!");
+      generateBill(); // Auto generate bill on receive
+    }
+
+    function generateBill() {
+      document.getElementById("billSection").style.display = "block";
+      document.getElementById("billDate").textContent = new Date().toLocaleString();
+      
+      let details = "";
+      order.forEach(o => {
+        details += `<p>${o.item} - ₹${o.price}</p>`;
+      });
+      document.getElementById("billDetails").innerHTML = details;
+      document.getElementById("billTotal").textContent = total;
+
+      document.getElementById("message").style.display = "block";
+    }
+
+    function printBill() {
+      let printContent = document.getElementById("billSection").innerHTML;
+      let originalContent = document.body.innerHTML;
+      document.body.innerHTML = printContent;
+      window.print();
+      document.body.innerHTML = originalContent;
+      location.reload(); // Reload to reset UI
+    }
+  </script>
+</body>
+</html>
